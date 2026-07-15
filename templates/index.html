@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Escolar</title>
+    <style>
+        body { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f8fafc; color: #334155; margin: 0; padding: 50px 20px; display: flex; justify-content: center; }
+        .dashboard-container { background-color: #ffffff; border-radius: 12px; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); width: 100%; max-width: 600px; overflow: hidden; }
+        .header { background-color: #0f172a; color: white; padding: 25px; text-align: center; }
+        .header h1 { margin: 0; font-size: 26px; font-weight: 600; }
+        .content { padding: 30px; }
+        .section-box { background-color: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 8px; padding: 25px; }
+        .section-box h3 { margin-top: 0; color: #1e293b; font-size: 18px; border-bottom: 2px solid #cbd5e1; padding-bottom: 10px; margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 500; font-size: 14px; color: #475569; }
+        select { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 15px; margin-bottom: 15px; box-sizing: border-box; }
+        select:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15); }
+        button { width: 100%; padding: 12px; border: none; border-radius: 6px; font-size: 16px; font-weight: 600; color: white; background-color: #2563eb; cursor: pointer; transition: opacity 0.2s; }
+        button:hover { opacity: 0.9; }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="header">
+            <h1>Sistema Escolar</h1>
+            <p style="margin: 5px 0 0 0; font-size: 14px; color: #94a3b8;">Panel de Control</p>
+        </div>
+        <div class="content">
+            <div class="section-box">
+                <h3>Modulos</h3>
+                <label for="selectModulo">Selecciona un Modulo:</label>
+                <select id="selectModulo">
+                    <option value="/pagealumnos/">Alumnos</option>
+                    <option value="/pagematerias/">Materias</option>
+                    <option value="/pageprofesores/">Profesores</option>
+                    <option value="/pageescuela/">Escuelas / Campus</option>
+                    <option value="/pagegrupos/">Grupos y Clases</option>
+                    <option value="/pagehorarios/">Horarios</option>
+                    <option value="/pagecomputadoras/">Inventario de Cómputo</option>
+                    <option value="/pagelibros/">Inventario de Libros</option>
+                    <option value="/pagefolio/">Folios / Carnets</option>
+                </select>
+                <button onclick="navegar()">Registrar</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        function navegar() {
+            const urlDestino = document.getElementById('selectModulo').value;
+            window.location.href = urlDestino;
+        }
+    </script>
+</body>
+</html>

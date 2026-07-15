@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grupos</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f1f5f9;
+            color: #334155;
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .form-container {
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            width: 100%;
+            max-width: 500px;
+            border-top: 5px solid #6d28d9;
+            padding: 30px;
+            margin-bottom: 40px;
+        }
+        h2 {
+            color: #4c1d95;
+            margin-top: 0;
+            margin-bottom: 24px;
+            font-size: 24px;
+            font-weight: 600;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            font-size: 14px;
+            color: #475569;
+        }
+        input[type="text"], select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 15px;
+            color: #1e293b;
+            box-sizing: border-box;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+        }
+        button {
+            width: 100%;
+            background-color: #6d28d9;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #7c3aed;
+        }
+        .btn-back {
+            display: inline-block;
+            background-color: #64748b;
+            color: white;
+            padding: 10px 16px;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background-color 0.2s;
+            margin-bottom: 20px;
+        }
+        .btn-back:hover {
+            background-color: #475569;
+        }
+        .back-container {
+            width: 100%;
+            max-width: 500px;
+            text-align: left;
+        }
+        .btn-action {
+            padding: 6px 12px;
+            border-radius: 4px;
+            color: white;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+            margin-right: 5px;
+        }
+        .btn-edit { background-color: #2563eb; }
+        .btn-delete { background-color: #dc2626; }
+    </style>
+</head>
+<body>
+    <div class="back-container">
+        <a href="/" class="btn-back">Regresar</a>
+    </div>
+    <div class="form-container">
+        <h2>{% if grupo_edit %}Actualizar Grupo{% else %}Crear Nuevo Grupo / Clase{% endif %}</h2>
+        <form action="{% if grupo_edit %}/pagegrupos/editar/{{ grupo_edit.id }}/{% else %}/pagegrupos/nuevo/{% endif %}" method="POST">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="nombre">Código o Nombre del Grupo</label>
+                <input type="text" id="nombre" name="nombre" required value="{{ grupo_edit.nombre|default:'' }}">
+            </div>
+            
+            <div class="form-group">
+                <label for="materia">Materia Asignada</label>
+                <select id="materia" name="materia" required>
+                    <option value="" disabled {% if not grupo_edit %}selected{% endif %}>Selecciona una materia</option>
+                    {% for mat in materias %}
+                    <option value="{{ mat.id }}" {% if grupo_edit.materia.id == mat.id %}selected{% endif %}>{{ mat.nombre }} ({{ mat.cuatrimestre }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="profesor">Profesor a Cargo</label>
+                <select id="profesor" name="profesor" required>
+                    <option value="" disabled {% if not grupo_edit %}selected{% endif %}>Selecciona un profesor</option>
+                    {% for prof in profesores %}
+                    <option value="{{ prof.id }}" {% if grupo_edit.profesor.id == prof.id %}selected{% endif %}>{{ prof.nombre }} {{ prof.apellido }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="alumnos">Inscribir Alumnos (Mantén Ctrl presionado para seleccionar varios)</label>
+                <select id="alumnos" name="alumnos" multiple style="height: 120px; padding: 6px;">
+                    {% for al in alumnos %}
+                    <option value="{{ al.id }}" {% if al in grupo_edit.alumnos.all %}selected{% endif %}>{{ al.nombre }} ({{ al.carrera }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <button type="submit">{% if grupo_edit %}Guardar Cambios{% else %}Nuevo Grupo{% endif %}</button>
+            
+            {% if grupo_edit %}
+            <a href="/pagegrupos/" style="display: block; text-align: center; margin-top: 15px; color: #64748b; text-decoration: none; font-size: 14px;">Cancelar edición</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div style="width: 100%; max-width: 900px; background-color: #ffffff; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); padding: 30px; border-top: 5px solid #6d28d9; box-sizing: border-box;">
+        <h2 style="color: #4c1d95; margin-top: 0; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; font-size: 24px; font-weight: 600;">Lista de Horarios y Grupos Activos</h2>
+        
+        <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+            <thead>
+                <tr>
+                    <th style="background-color: #6d28d9; color: white; padding: 12px; text-align: left; border-top-left-radius: 6px;">Grupo</th>
+                    <th style="background-color: #6d28d9; color: white; padding: 12px; text-align: left;">Materia</th>
+                    <th style="background-color: #6d28d9; color: white; padding: 12px; text-align: left;">Profesor</th>
+                    <th style="background-color: #6d28d9; color: white; padding: 12px; text-align: left;">Alumnos Inscritos</th>
+                    <th style="background-color: #6d28d9; color: white; padding: 12px; text-align: center; border-top-right-radius: 6px;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for grupo in grupos %}
+                <tr style="border-bottom: 1px solid #e2e8f0;">
+                    <td style="padding: 12px; color: #1e293b; font-weight: 600;">{{ grupo.nombre }}</td>
+                    <td style="padding: 12px; color: #334155;">{{ grupo.materia.nombre }}</td>
+                    <td style="padding: 12px; color: #334155;">{{ grupo.profesor.nombre }} {{ grupo.profesor.apellido }}</td>
+                    <td style="padding: 12px; color: #334155;">
+                        {% for al in grupo.alumnos.all %}
+                            {{ al.nombre }}{% if not forloop.last %}, {% endif %}
+                        {% empty %}
+                            <span style="color: #94a3b8; font-style: italic;">Sin alumnos inscritos</span>
+                        {% endfor %}
+                    </td>
+                    <td style="padding: 12px; text-align: center;">
+                        <a href="/pagegrupos/editar/{{ grupo.id }}/" class="btn-action btn-edit">Editar</a>
+                        <a href="/pagegrupos/eliminar/{{ grupo.id }}/" class="btn-action btn-delete" onclick="return confirm('¿Eliminar grupo {{ grupo.nombre }}?');">Eliminar</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

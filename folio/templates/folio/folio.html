@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carnet / Folio</title>
+    <style>
+        body { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f1f5f9; color: #334155; margin: 0; padding: 40px 20px; display: flex; flex-direction: column; align-items: center; }
+        .form-container { background-color: #ffffff; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); width: 100%; max-width: 500px; border-top: 5px solid #0f172a; padding: 30px; margin-bottom: 40px; }
+        h2 { color: #1e293b; margin-top: 0; margin-bottom: 24px; font-size: 24px; font-weight: 600; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 6px; font-weight: 500; font-size: 14px; color: #475569; }
+        input[type="text"], input[type="number"], select { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 15px; color: #1e293b; box-sizing: border-box; transition: border-color 0.2s, box-shadow 0.2s; }
+        input:focus, select:focus { outline: none; border-color: #475569; box-shadow: 0 0 0 3px rgba(71, 85, 105, 0.15); }
+        button { width: 100%; background-color: #0f172a; color: white; border: none; padding: 12px; border-radius: 6px; font-size: 16px; font-weight: 600; cursor: pointer; transition: background-color 0.2s; margin-top: 10px; }
+        button:hover { background-color: #1e293b; }
+        .btn-back { display: inline-block; background-color: #64748b; color: white; padding: 10px 16px; text-decoration: none; border-radius: 6px; font-size: 14px; font-weight: 600; transition: background-color 0.2s; margin-bottom: 20px; }
+        .btn-back:hover { background-color: #475569; }
+        .back-container { width: 100%; max-width: 500px; text-align: left; }
+        .btn-action { padding: 6px 12px; border-radius: 4px; color: white; text-decoration: none; font-size: 13px; font-weight: bold; margin-right: 5px; }
+        .btn-edit { background-color: #2563eb; }
+        .btn-delete { background-color: #dc2626; }
+    </style>
+</head>
+<body>
+    <div class="back-container">
+        <a href="/" class="btn-back">Regresar</a>
+    </div>
+    <div class="form-container">
+        <h2>{% if folio_edit %}Actualizar Carnet / Folio{% else %}Generar Nuevo Carnet / Folio{% endif %}</h2>
+        <form action="{% if folio_edit %}/pagefolio/editar/{{ folio_edit.id }}/{% else %}/pagefolio/nuevo/{% endif %}" method="POST">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="clave_escolar">Clave Escolar Unívoca</label>
+                <input type="text" id="clave_escolar" name="clave_escolar" required value="{{ folio_edit.clave_escolar|default:'' }}">
+            </div>
+            
+            <div class="form-group">
+                <label for="vigencia">Año de Vigencia (Expiración)</label>
+                <input type="text" id="vigencia" name="vigencia" required value="{{ folio_edit.vigencia|default:'' }}">
+            </div>
+            
+            <div class="form-group">
+                <label for="alumno">Asignar a Alumno</label>
+                <select id="alumno" name="alumno" required>
+                    <option value="" disabled {% if not folio_edit %}selected{% endif %}>Selecciona al alumno registrado</option>
+                    {% for al in alumnos %}
+                        <option value="{{ al.id }}" {% if folio_edit.alumno.id == al.id %}selected{% endif %}>{{ al.nombre }} ({{ al.carrera }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <button type="submit">{% if folio_edit %}Guardar Cambios{% else %}Emitir Carnet{% endif %}</button>
+            
+            {% if folio_edit %}
+            <a href="/pagefolio/" style="display: block; text-align: center; margin-top: 15px; color: #64748b; text-decoration: none; font-size: 14px;">Cancelar edición</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div style="width: 100%; max-width: 800px; background-color: #ffffff; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); padding: 30px; border-top: 5px solid #0f172a; box-sizing: border-box;">
+        <h2 style="color: #1e293b; margin-top: 0; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; font-size: 24px; font-weight: 600;">Carnets Registrados</h2>
+        
+        <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+            <thead>
+                <tr>
+                    <th style="background-color: #0f172a; color: white; padding: 12px; text-align: left; border-top-left-radius: 6px;">Clave</th>
+                    <th style="background-color: #0f172a; color: white; padding: 12px; text-align: left;">Vigencia</th>
+                    <th style="background-color: #0f172a; color: white; padding: 12px; text-align: left;">Alumno Relacionado</th>
+                    <th style="background-color: #0f172a; color: white; padding: 12px; text-align: center; border-top-right-radius: 6px;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for folio in folios %}
+                <tr style="border-bottom: 1px solid #e2e8f0;">
+                    <td style="padding: 12px; color: #334155;">{{ folio.clave_escolar }}</td>
+                    <td style="padding: 12px; color: #334155;">{{ folio.vigencia }}</td>
+                    <td style="padding: 12px; color: #334155;">{{ folio.alumno.nombre }}</td>
+                    <td style="padding: 12px; text-align: center;">
+                        <a href="/pagefolio/editar/{{ folio.id }}/" class="btn-action btn-edit">Editar</a>
+                        <a href="/pagefolio/eliminar/{{ folio.id }}/" class="btn-action btn-delete" onclick="return confirm('¿Estás seguro de eliminar el folio {{ folio.clave_escolar }}?');">Eliminar</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

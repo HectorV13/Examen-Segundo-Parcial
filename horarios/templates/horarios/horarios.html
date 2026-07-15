@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Horarios</title>
+    <style>
+        body { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f1f5f9; color: #334155; margin: 0; padding: 40px 20px; display: flex; flex-direction: column; align-items: center; }
+        .form-container { background-color: #ffffff; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); width: 100%; max-width: 500px; border-top: 5px solid #d97706; padding: 30px; margin-bottom: 40px; }
+        h2 { color: #b45309; margin-top: 0; margin-bottom: 24px; font-size: 24px; font-weight: 600; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
+        .form-group { margin-bottom: 20px; }
+        .time-group { display: flex; gap: 15px; }
+        .time-group .form-group { width: 50%; }
+        label { display: block; margin-bottom: 6px; font-weight: 500; font-size: 14px; color: #475569; }
+        input[type="text"], input[type="time"], select { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 15px; color: #1e293b; box-sizing: border-box; transition: border-color 0.2s, box-shadow 0.2s; }
+        input:focus, select:focus { outline: none; border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15); }
+        button { width: 100%; background-color: #d97706; color: white; border: none; padding: 12px; border-radius: 6px; font-size: 16px; font-weight: 600; cursor: pointer; transition: background-color 0.2s; margin-top: 10px; }
+        button:hover { background-color: #b45309; }
+        .btn-back { display: inline-block; background-color: #64748b; color: white; padding: 10px 16px; text-decoration: none; border-radius: 6px; font-size: 14px; font-weight: 600; transition: background-color 0.2s; margin-bottom: 20px; }
+        .btn-back:hover { background-color: #475569; }
+        .back-container { width: 100%; max-width: 500px; text-align: left; }
+        .btn-action { padding: 6px 12px; border-radius: 4px; color: white; text-decoration: none; font-size: 13px; font-weight: bold; margin-right: 5px; }
+        .btn-edit { background-color: #2563eb; }
+        .btn-delete { background-color: #dc2626; }
+    </style>
+</head>
+<body>
+    <div class="back-container">
+        <a href="/" class="btn-back">Regresar</a>
+    </div>
+    
+    <div class="form-container">
+        <h2>{% if horario_edit %}Actualizar Horario{% else %}Asignar Horario a Grupo{% endif %}</h2>
+        
+        <form action="{% if horario_edit %}/pagehorarios/editar/{{ horario_edit.id }}/{% else %}/pagehorarios/nuevo/{% endif %}" method="POST">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="grupo">Grupo / Clase</label>
+                <select id="grupo" name="grupo" required>
+                    <option value="" disabled {% if not horario_edit %}selected{% endif %}>Selecciona un grupo</option>
+                    {% for grp in grupos %}
+                    <option value="{{ grp.id }}" {% if horario_edit.grupo.id == grp.id %}selected{% endif %}>{{ grp.nombre }} - {{ grp.materia.nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="dia">Día de la Semana</label>
+                <select id="dia" name="dia" required>
+                    <option value="" disabled {% if not horario_edit %}selected{% endif %}>Selecciona el día</option>
+                    <option value="Lunes" {% if horario_edit.dia == 'Lunes' %}selected{% endif %}>Lunes</option>
+                    <option value="Martes" {% if horario_edit.dia == 'Martes' %}selected{% endif %}>Martes</option>
+                    <option value="Miércoles" {% if horario_edit.dia == 'Miércoles' %}selected{% endif %}>Miércoles</option>
+                    <option value="Jueves" {% if horario_edit.dia == 'Jueves' %}selected{% endif %}>Jueves</option>
+                    <option value="Viernes" {% if horario_edit.dia == 'Viernes' %}selected{% endif %}>Viernes</option>
+                    <option value="Sábado" {% if horario_edit.dia == 'Sábado' %}selected{% endif %}>Sábado</option>
+                </select>
+            </div>
+
+            <div class="time-group">
+                <div class="form-group">
+                    <label for="hora_inicio">Hora de Inicio</label>
+                    <input type="time" id="hora_inicio" name="hora_inicio" required value="{{ horario_edit.hora_inicio|time:'H:i'|default:'' }}">
+                </div>
+                <div class="form-group">
+                    <label for="hora_fin">Hora de Fin</label>
+                    <input type="time" id="hora_fin" name="hora_fin" required value="{{ horario_edit.hora_fin|time:'H:i'|default:'' }}">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="aula">Aula / Laboratorio</label>
+                <input type="text" id="aula" name="aula" value="{{ horario_edit.aula|default:'' }}">
+            </div>
+            
+            <button type="submit">{% if horario_edit %}Guardar Cambios{% else %}Guardar Horario{% endif %}</button>
+            
+            {% if horario_edit %}
+            <a href="/pagehorarios/" style="display: block; text-align: center; margin-top: 15px; color: #64748b; text-decoration: none; font-size: 14px;">Cancelar edición</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div style="width: 100%; max-width: 900px; background-color: #ffffff; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); padding: 30px; border-top: 5px solid #d97706; box-sizing: border-box;">
+        <h2 style="color: #b45309; margin-top: 0; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; font-size: 24px; font-weight: 600;">Calendario de Clases</h2>
+        
+        <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+            <thead>
+                <tr>
+                    <th style="background-color: #d97706; color: white; padding: 12px; text-align: left; border-top-left-radius: 6px;">Grupo</th>
+                    <th style="background-color: #d97706; color: white; padding: 12px; text-align: left;">Día</th>
+                    <th style="background-color: #d97706; color: white; padding: 12px; text-align: center;">Horario</th>
+                    <th style="background-color: #d97706; color: white; padding: 12px; text-align: left;">Aula</th>
+                    <th style="background-color: #d97706; color: white; padding: 12px; text-align: center; border-top-right-radius: 6px;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for horario in horarios %}
+                <tr style="border-bottom: 1px solid #e2e8f0;">
+                    <td style="padding: 12px; color: #1e293b; font-weight: 500;">{{ horario.grupo.nombre }}</td>
+                    <td style="padding: 12px; color: #334155;">{{ horario.dia }}</td>
+                    <td style="padding: 12px; color: #334155; text-align: center;">{{ horario.hora_inicio|time:"H:i" }} - {{ horario.hora_fin|time:"H:i" }}</td>
+                    <td style="padding: 12px; color: #334155;">{{ horario.aula }}</td>
+                    <td style="padding: 12px; text-align: center;">
+                        <a href="/pagehorarios/editar/{{ horario.id }}/" class="btn-action btn-edit">Editar</a>
+                        <a href="/pagehorarios/eliminar/{{ horario.id }}/" class="btn-action btn-delete" onclick="return confirm('¿Eliminar horario del día {{ horario.dia }}?');">Eliminar</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

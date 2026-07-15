@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventario de Computadoras</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f1f5f9;
+            color: #334155;
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .form-container {
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            width: 100%;
+            max-width: 500px;
+            border-top: 5px solid #be123c; /* Rojo Carmesí */
+            padding: 30px;
+            margin-bottom: 40px;
+        }
+        h2 {
+            color: #9f1239;
+            margin-top: 0;
+            margin-bottom: 24px;
+            font-size: 24px;
+            font-weight: 600;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            font-size: 14px;
+            color: #475569;
+        }
+        input[type="text"], select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 15px;
+            color: #1e293b;
+            box-sizing: border-box;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #f43f5e;
+            box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.15);
+        }
+        button {
+            width: 100%;
+            background-color: #be123c;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #e11d48;
+        }
+        .btn-back {
+            display: inline-block;
+            background-color: #64748b;
+            color: white;
+            padding: 10px 16px;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background-color 0.2s;
+            margin-bottom: 20px;
+        }
+        .btn-back:hover {
+            background-color: #475569;
+        }
+        .back-container {
+            width: 100%;
+            max-width: 500px;
+            text-align: left;
+        }
+        .btn-action {
+            padding: 6px 12px;
+            border-radius: 4px;
+            color: white;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+            margin-right: 5px;
+        }
+        .btn-edit { background-color: #2563eb; }
+        .btn-delete { background-color: #dc2626; }
+    </style>
+</head>
+<body>
+    <div class="back-container">
+        <a href="/" class="btn-back">Regresar</a>
+    </div>
+    <div class="form-container">
+        <h2>{% if computadora_edit %}Actualizar Equipo{% else %}Alta de Equipo en Inventario{% endif %}</h2>
+        <form action="{% if computadora_edit %}/pagecomputadoras/editar/{{ computadora_edit.id }}/{% else %}/pagecomputadoras/nuevo/{% endif %}" method="POST">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="marca">Marca del Equipo</label>
+                <input type="text" id="marca" name="marca" required value="{{ computadora_edit.marca|default:'' }}">
+            </div>
+            
+            <div class="form-group">
+                <label for="modelo">Modelo</label>
+                <input type="text" id="modelo" name="modelo" required value="{{ computadora_edit.modelo|default:'' }}">
+            </div>
+            
+            <div class="form-group">
+                <label for="alumno_asignado">Asignar a Alumno (Opcional)</label>
+                <select id="alumno_asignado" name="alumno_asignado">
+                    <option value="" {% if not computadora_edit.alumno_asignado %}selected{% endif %}>En Bodega (Sin asignar)</option>
+                    {% for al in alumnos %}
+                    <option value="{{ al.id }}" {% if computadora_edit.alumno_asignado.id == al.id %}selected{% endif %}>{{ al.nombre }} ({{ al.carrera }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <button type="submit">{% if computadora_edit %}Guardar Cambios{% else %}Guardar Equipo{% endif %}</button>
+            
+            {% if computadora_edit %}
+            <a href="/pagecomputadoras/" style="display: block; text-align: center; margin-top: 15px; color: #64748b; text-decoration: none; font-size: 14px;">Cancelar edición</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div style="width: 100%; max-width: 800px; background-color: #ffffff; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); padding: 30px; border-top: 5px solid #be123c; box-sizing: border-box;">
+        <h2 style="color: #9f1239; margin-top: 0; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; font-size: 24px; font-weight: 600;">Equipos Registrados</h2>
+        
+        <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+            <thead>
+                <tr>
+                    <th style="background-color: #be123c; color: white; padding: 12px; text-align: left; border-top-left-radius: 6px;">ID Sistema</th>
+                    <th style="background-color: #be123c; color: white; padding: 12px; text-align: left;">Marca</th>
+                    <th style="background-color: #be123c; color: white; padding: 12px; text-align: left;">Modelo</th>
+                    <th style="background-color: #be123c; color: white; padding: 12px; text-align: left;">Estatus / Alumno</th>
+                    <th style="background-color: #be123c; color: white; padding: 12px; text-align: center; border-top-right-radius: 6px;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pc in computadoras %}
+                <tr style="border-bottom: 1px solid #e2e8f0;">
+                    <td style="padding: 12px; color: #64748b; font-weight: 500;">#{{ pc.id }}</td>
+                    <td style="padding: 12px; color: #334155;">{{ pc.marca }}</td>
+                    <td style="padding: 12px; color: #334155;">{{ pc.modelo }}</td>
+                    <td style="padding: 12px; color: #334155; font-style: italic;">{{ pc.alumno_asignado.nombre|default:"Disponible en Bodega" }}</td>
+                    <td style="padding: 12px; text-align: center;">
+                        <a href="/pagecomputadoras/editar/{{ pc.id }}/" class="btn-action btn-edit">Editar</a>
+                        <a href="/pagecomputadoras/eliminar/{{ pc.id }}/" class="btn-action btn-delete" onclick="return confirm('¿Estás seguro de eliminar el equipo {{ pc.marca }} {{ pc.modelo }}?');">Eliminar</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
